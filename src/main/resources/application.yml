@@ -9,8 +9,9 @@ spring:
     # createDatabaseIfNotExist=true：首次启动自动创建 course_selection 库，无需手动建库
     url: jdbc:mysql://localhost:3306/course_selection?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
-    # ================= 重要：请替换为你本机 MySQL 的 root 密码 =================
-    password: root
+    # 本机 MySQL 的 root 为空密码（无密码），此处必须保持为空字符串
+    # 若换到别的电脑且 MySQL 有密码，改成 password: '你的密码' 即可
+    password: ''
   thymeleaf:
     cache: false
   sql:
