@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>布局片段</title>
+</head>
+<body>
+<!-- 顶部导航栏片段，供学生/教师/管理员页面通过 th:replace="layout/fragments :: navbar" 引用 -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}">课程选课管理系统</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" th:if="${session.role == 'STUDENT'}">
+                    <a class="nav-link" th:href="@{/student/index}">课程列表</a>
+                </li>
+                <li class="nav-item" th:if="${session.role == 'STUDENT'}">
+                    <a class="nav-link" th:href="@{/student/my-courses}">我的课程</a>
+                </li>
+                <li class="nav-item" th:if="${session.role == 'STUDENT'}">
+                    <a class="nav-link" th:href="@{/student/my-grades}">我的成绩</a>
+                </li>
+                <li class="nav-item" th:if="${session.role == 'TEACHER'}">
+                    <a class="nav-link" th:href="@{/teacher/index}">我的课程</a>
+                </li>
+                <li class="nav-item" th:if="${session.role == 'ADMIN'}">
+                    <a class="nav-link" th:href="@{/admin/index}">控制台</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <span class="navbar-text text-white me-3" th:text="${session.name}">用户名</span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/logout}">退出登录</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</body>
+</html>
