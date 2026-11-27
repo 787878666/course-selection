@@ -2,6 +2,8 @@ package com.example.selectcourse.service;
 
 import com.example.selectcourse.entity.User;
 
+import java.util.List;
+
 public interface UserService {
 
     /**
@@ -18,4 +20,14 @@ public interface UserService {
      * 用户名是否已存在。
      */
     boolean existsByUsername(String username);
+
+    /**
+     * 按主键查询用户。
+     */
+    User getById(Long id);
+
+    /**
+     * 查询全部用户（管理员用户管理）。
+     */
+    List<User> listAll();
 }

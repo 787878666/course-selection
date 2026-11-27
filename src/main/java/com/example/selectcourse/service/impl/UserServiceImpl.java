@@ -9,6 +9,7 @@ import com.example.selectcourse.util.BcryptUtil;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -46,5 +47,15 @@ public class UserServiceImpl implements UserService {
         Long count = userMapper.selectCount(
                 new LambdaQueryWrapper<User>().eq(User::getUsername, username));
         return count != null && count > 0;
+    }
+
+    @Override
+    public User getById(Long id) {
+        return userMapper.selectById(id);
+    }
+
+    @Override
+    public List<User> listAll() {
+        return userMapper.selectList(new LambdaQueryWrapper<User>().orderByAsc(User::getId));
     }
 }
