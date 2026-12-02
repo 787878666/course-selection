@@ -1,92 +1,102 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>控制台 - 课程选课管理系统</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+<head th:replace="~{layout/fragments :: head('控制台 · 课程选课管理系统')}"></head>
+<body>
 <nav th:replace="~{layout/fragments :: navbar}"></nav>
-<div class="container py-4">
-    <div th:if="${success}" class="alert alert-success py-2" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger py-2" th:text="${error}"></div>
 
-    <h4 class="mb-3">管理控制台</h4>
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="fs-2 fw-bold" th:text="${courseCount}"></div>
-                    <div class="text-muted">课程数</div>
-                </div>
-            </div>
+<div class="container app-main">
+
+    <div class="page-head">
+        <div>
+            <h2 class="page-title">管理控制台</h2>
+            <p class="page-subtitle">系统概览、公告发布与最近操作审计</p>
         </div>
-        <div class="col-md-4">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <div class="fs-2 fw-bold" th:text="${userCount}"></div>
-                    <div class="text-muted">用户数</div>
-                </div>
-            </div>
+        <a class="btn btn-soft btn-sm" th:href="@{/admin/stats}">查看统计报表</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success mb-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger mb-3" th:text="${error}"></div>
+
+    <div class="stat-row">
+        <div class="stat-card is-accent">
+            <div class="stat-value" th:text="${courseCount}">0</div>
+            <div class="stat-label">课程总数</div>
         </div>
-        <div class="col-md-4">
-            <div class="card text-center shadow-sm">
-                <div class="card-body">
-                    <a class="btn btn-outline-primary" th:href="@{/admin/stats}">查看统计报表</a>
-                </div>
-            </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${userCount}">0</div>
+            <div class="stat-label">用户总数</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${#lists.size(announcements)}">0</div>
+            <div class="stat-label">在架公告</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" th:text="${#lists.size(logs)}">0</div>
+            <div class="stat-label">最近操作记录</div>
         </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header">公告管理</div>
-                <div class="card-body">
-                    <form th:action="@{/admin/announcement}" method="post" class="mb-3">
-                        <input type="text" name="title" class="form-control mb-2" placeholder="公告标题" required>
-                        <textarea name="content" class="form-control mb-2" rows="2" placeholder="公告内容"></textarea>
-                        <button class="btn btn-sm btn-primary">发布公告</button>
-                    </form>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between align-items-start"
-                            th:each="a : ${announcements}">
-                            <div class="me-2">
-                                <div class="fw-bold" th:text="${a.title}"></div>
-                                <div class="text-muted small" th:text="${a.content}"></div>
-                                <div class="text-muted small"
-                                     th:text="${a.createTime != null ? #temporals.format(a.createTime, 'yyyy-MM-dd HH:mm') : ''}"></div>
-                            </div>
-                            <form th:action="@{'/admin/announcement/' + ${a.id} + '/delete'}" method="post">
-                                <button class="btn btn-sm btn-outline-danger">删除</button>
-                            </form>
-                        </li>
-                        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(announcements)}">暂无公告</li>
-                    </ul>
-                </div>
+    <div class="two-col">
+        <div class="surface">
+            <div class="surface-head">
+                <h3 class="surface-title">公告管理</h3>
             </div>
+
+            <form th:action="@{/admin/announcement}" method="post" class="mb-3">
+                <div class="mb-2">
+                    <input type="text" name="title" class="form-control" placeholder="公告标题" required>
+                </div>
+                <div class="mb-2">
+                    <textarea name="content" class="form-control" rows="2" placeholder="公告内容（选填）"></textarea>
+                </div>
+                <button class="btn btn-primary btn-sm">发布公告</button>
+            </form>
+
+            <ul class="list-clean">
+                <li th:each="a : ${announcements}">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="item-title" th:text="${a.title}"></div>
+                            <div class="item-meta" th:text="${a.content}"></div>
+                            <div class="item-meta"
+                                 th:text="${a.createTime != null ? #temporals.format(a.createTime, 'yyyy-MM-dd HH:mm') : ''}"></div>
+                        </div>
+                        <form th:action="@{'/admin/announcement/' + ${a.id} + '/delete'}" method="post">
+                            <button class="btn btn-danger-soft btn-sm">删除</button>
+                        </form>
+                    </div>
+                </li>
+                <li th:if="${#lists.isEmpty(announcements)}">
+                    <div class="empty-state">
+                        <div class="empty-icon">📢</div>
+                        暂无公告
+                    </div>
+                </li>
+            </ul>
         </div>
-        <div class="col-lg-6">
-            <div class="card shadow-sm">
-                <div class="card-header">最近操作日志</div>
-                <div class="card-body">
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item" th:each="log : ${logs}">
-                            <div class="d-flex justify-content-between">
-                                <span th:text="${log.username + ' · ' + log.action}"></span>
-                                <span class="text-muted small"
-                                      th:text="${log.createTime != null ? #temporals.format(log.createTime, 'yyyy-MM-dd HH:mm') : ''}"></span>
-                            </div>
-                            <div class="text-muted small" th:text="${log.detail}"></div>
-                        </li>
-                        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(logs)}">暂无日志</li>
-                    </ul>
-                </div>
+
+        <div class="surface">
+            <div class="surface-head">
+                <h3 class="surface-title">最近操作日志</h3>
             </div>
+            <ul class="list-clean">
+                <li th:each="log : ${logs}">
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="item-title" th:text="${log.username + ' · ' + log.action}"></span>
+                        <span class="item-meta text-nowrap"
+                              th:text="${log.createTime != null ? #temporals.format(log.createTime, 'MM-dd HH:mm') : ''}"></span>
+                    </div>
+                    <div class="item-meta" th:text="${log.detail}"></div>
+                </li>
+                <li th:if="${#lists.isEmpty(logs)}">
+                    <div class="empty-state">
+                        <div class="empty-icon">🧾</div>
+                        暂无日志
+                    </div>
+                </li>
+            </ul>
         </div>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
