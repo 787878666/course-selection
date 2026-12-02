@@ -24,6 +24,17 @@ public class AuthController {
         this.userService = userService;
     }
 
+    /**
+     * 根路径入口：已登录按其角色首页跳转，未登录跳登录页。
+     */
+    @GetMapping("/")
+    public String index(HttpSession session) {
+        if (SessionUtil.isLogin(session)) {
+            return "redirect:" + homePath(SessionUtil.getRole(session));
+        }
+        return "redirect:/login";
+    }
+
     @GetMapping("/login")
     public String loginPage() {
         return "login";
